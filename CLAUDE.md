@@ -33,8 +33,7 @@ git commit -m "chore: update eleventy-site submodule"
 git push origin main
 
 # Rebuild and deploy
-cloudron build --no-cache
-cloudron update --app rmendes.net
+make deploy SITE=rmendes APP=rmendes.net
 ```
 
 ### Working on Theme Changes
@@ -67,7 +66,7 @@ git submodule update --init
 **Theme changes not appearing on live site:**
 - Did you update the submodule reference in THIS repo?
 - Did you push THIS repo after updating the submodule?
-- Did you rebuild with `cloudron build --no-cache`?
+- Did you rebuild with `make build SITE=<site>`?
 
 ## CRITICAL: Multi-Site Plugin Registry Architecture
 
@@ -168,7 +167,7 @@ These are **gitignored** (encrypted/private per site). When deploying:
 
 1. `make compose SITE=<site>` merges registry + site manifest
 2. `make prepare` materializes root config files from `sites/<site>/config/` (or `.template` fallbacks)
-3. `cloudron build --build-arg SITE=<site>` bakes the per-site config into the image
+3. `make build SITE=<site>` (`docker build --build-arg SITE=<site>` + `docker push`) bakes the per-site config into the image
 
 ### Plugin Update Workflow
 
@@ -180,7 +179,7 @@ These are **gitignored** (encrypted/private per site). When deploying:
 4. Run `node scripts/validate.mjs` (validates registry syntax)
 5. Commit and push the plugin-registry repo
 6. In indiekit-cloudron: `make registry-update` (pulls registry submodule, commits pointer)
-7. Deploy: `make deploy SITE=<site> APP=<app>` (or just `make compose` and `cloudron build` if no other changes)
+7. Deploy: `make deploy SITE=<site> APP=<app>` (= `make build` + `cloudron update`)
 
 **For overridden default plugins** (auth, posts, micropub, syndicate, files, share, frontend):
 
@@ -293,11 +292,11 @@ if ($wants_markdown) {   # $wants_markdown set from Accept: text/markdown
 ## Commands
 
 ```bash
-# Build the Cloudron app image
-cloudron build
+# Build the image with no cache and push it to Docker Hub (rmdes/indiekit-cloudron)
+make build SITE=<site>
 
-# Build with no cache (REQUIRED after Dockerfile or dependency changes)
-cloudron build --no-cache
+# Same, using the Docker layer cache
+make build-cached SITE=<site>
 
 # Deploy to Cloudron (ALWAYS use --no-backup to skip slow backup step)
 cloudron update --app rmendes.net --no-backup
@@ -309,7 +308,7 @@ cloudron logs -f --app rmendes.net
 cloudron exec --app rmendes.net
 ```
 
-**CRITICAL: Always use `cloudron build`, never `docker build` directly.**
+**CRITICAL: Always build through `make build` / `make deploy`, never bare `docker build`.** The Makefile runs `docker build --build-arg SITE=<site>` with the per-site tag and pushes it. `cloudron build` no longer exists: Cloudron CLI 9 removed it, and its replacement `cloudron builder` only builds through a Cloudron registry app, which we do not use.
 
 ### Checking if the Eleventy Build Completed
 
@@ -806,7 +805,7 @@ After changing Dockerfile or dependencies, increment CACHE_BUST:
 ARG CACHE_BUST=N  # Bump to N+1
 ```
 
-Then run: `cloudron build --no-cache`
+Then run: `make build SITE=<site>`
 
 The current value lives in `Dockerfile` at the top (line ~4). Always read it before bumping rather than assuming a specific number.
 
@@ -1109,7 +1108,7 @@ If the fix is not clear, investigate deeper or ask the user. Destructive shortcu
 
 - **Theme files**: Edit in `indiekit-eleventy-theme/`, NOT in `indiekit-cloudron/eleventy-site/` (submodule)
 - **Plugin code**: Edit in the standalone `indiekit-endpoint-*/` or `indiekit-syndicator-*/` repos, NOT in `indiekit/packages/` (upstream fork)
-- After editing the source, propagate changes (submodule update, npm publish, cloudron build)
+- After editing the source, propagate changes (submodule update, npm publish, make build)
 
 ### Plugin Update Workflow (MUST follow in order)
 
@@ -1135,7 +1134,7 @@ If the fix is not clear, investigate deeper or ask the user. Destructive shortcu
 
 ## Anti-Patterns (NEVER DO)
 
-1. ❌ `docker build` - Use `cloudron build`
+1. ❌ bare `docker build` - Use `make build SITE=<site>`
 2. ❌ Creating symlinks in start.sh - filesystem is read-only at runtime
 3. ❌ Copying anything to /app/data/eleventy/ - bloats backups
 4. ❌ Setting NODE_ENV=production before npm install
@@ -1148,7 +1147,7 @@ If the fix is not clear, investigate deeper or ask the user. Destructive shortcu
 11. ❌ Disabling/removing features to work around bugs - find the root cause
 12. ❌ Editing theme files in `eleventy-site/` submodule instead of `indiekit-eleventy-theme/`
 13. ❌ Editing plugin code in `indiekit/packages/` instead of standalone `indiekit-endpoint-*/` repos
-14. ❌ Running `cloudron build` before user confirms `npm publish` is done
+14. ❌ Running `make build` before user confirms `npm publish` is done
 15. ❌ Publishing to npm without bumping the version first
 
 ## Data Corruption Recovery

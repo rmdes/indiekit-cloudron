@@ -167,10 +167,13 @@ prepare: ## Materialize per-site config + theme into the repo root
 # ─── Build & Deploy ───
 
 .PHONY: build
-build: compose prepare ## Apply overrides and build via `cloudron build --no-cache`
+# `cloudron build` was removed in Cloudron CLI 9 (its replacement, `cloudron builder`,
+# only builds through a Cloudron registry app). These are the two commands it ran.
+build: compose prepare ## Apply overrides, `docker build --no-cache` and push to Docker Hub
 	$(require_site)
 	@echo "==> Building Cloudron app for SITE=$(SITE) → $(FULL_IMAGE)"
-	cloudron build --no-cache --tag $(IMAGE_TAG) --build-arg SITE=$(SITE)
+	docker build --no-cache -t $(FULL_IMAGE) --build-arg SITE=$(SITE) .
+	docker push $(FULL_IMAGE)
 	@echo $$(( $(BUILD_NUMBER) + 1 )) > $(BUILD_COUNTER_FILE)
 	@echo "==> $(SITE) build counter → $$(cat $(BUILD_COUNTER_FILE)) (used for next build)"
 
@@ -178,7 +181,8 @@ build: compose prepare ## Apply overrides and build via `cloudron build --no-cac
 build-cached: compose prepare ## Build with cache
 	$(require_site)
 	@echo "==> Building Cloudron app for SITE=$(SITE) (cached) → $(FULL_IMAGE)"
-	cloudron build --tag $(IMAGE_TAG) --build-arg SITE=$(SITE)
+	docker build -t $(FULL_IMAGE) --build-arg SITE=$(SITE) .
+	docker push $(FULL_IMAGE)
 	@echo $$(( $(BUILD_NUMBER) + 1 )) > $(BUILD_COUNTER_FILE)
 	@echo "==> $(SITE) build counter → $$(cat $(BUILD_COUNTER_FILE)) (used for next build)"
 

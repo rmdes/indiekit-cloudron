@@ -237,7 +237,7 @@ make plugin-remove SITE=<site> PLUGIN=key # Disable a plugin
 # Build & Deploy
 make compose SITE=<site>                # Merge registry + site manifest → .compiled/
 make prepare                            # Materialize config files from sites/<site>/config/
-make build SITE=<site>                  # Compose + prepare + cloudron build
+make build SITE=<site>                  # Compose + prepare + docker build + push
 make deploy SITE=<site> APP=<app>       # Build + cloudron update to app
 make update                             # Redeploy last built image (retry)
 
