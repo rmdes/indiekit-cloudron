@@ -3,9 +3,9 @@
   "private": true,
   "description": "Indiekit deployment for Cloudron",
   "overrides": {
-    "@indiekit/endpoint-posts": "npm:@rmdes/indiekit-endpoint-posts@1.3.0",
-    "@indiekit/endpoint-micropub": "npm:@rmdes/indiekit-endpoint-micropub@1.0.0-beta.39",
-    "@indiekit/endpoint-syndicate": "npm:@rmdes/indiekit-endpoint-syndicate@1.0.0-beta.49",
-    "@indiekit/frontend": "npm:@rmdes/indiekit-frontend@1.0.0-beta.60"
+    "@indiekit/endpoint-posts": "npm:@rmdes/indiekit-endpoint-posts@1.4.0",
+    "@indiekit/endpoint-micropub": "npm:@rmdes/indiekit-endpoint-micropub@1.0.0-beta.40",
+    "@indiekit/endpoint-syndicate": "npm:@rmdes/indiekit-endpoint-syndicate@1.0.0-beta.50",
+    "@indiekit/frontend": "npm:@rmdes/indiekit-frontend@1.0.0-beta.61"
   }
 }
