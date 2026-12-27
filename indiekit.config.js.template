@@ -80,7 +80,6 @@ export default {
     "@rmdes/indiekit-syndicator-bluesky",
     "@rmdes/indiekit-endpoint-bluesky-pds",
     "@rmdes/indiekit-syndicator-linkedin",
-    "@rmdes/indiekit-endpoint-linkedin",
     "@rmdes/indiekit-syndicator-indienews",
     "@rmdes/indiekit-endpoint-syndicate",
     "@indiekit/endpoint-json-feed",
@@ -148,14 +147,6 @@ export default {
     authorName: process.env.LINKEDIN_AUTHOR_NAME,
     authorProfileUrl: process.env.LINKEDIN_PROFILE_URL,
     checked: !!process.env.LINKEDIN_ACCESS_TOKEN,
-  },
-
-  // LinkedIn OAuth endpoint - manages access tokens via OAuth flow
-  // Visit /linkedin to connect your account
-  "@rmdes/indiekit-endpoint-linkedin": {
-    mountPath: "/linkedin",
-    clientId: process.env.LINKEDIN_CLIENT_ID,
-    clientSecret: process.env.LINKEDIN_CLIENT_SECRET,
   },
 
   // IndieNews syndicator (optional) - submit posts to IndieNews aggregator

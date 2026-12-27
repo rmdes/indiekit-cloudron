@@ -394,8 +394,7 @@ Per-site plugin selection: `sites/<site>/config/plugins.yaml`
 - `@rmdes/indiekit-syndicator-mastodon` - Mastodon syndication (with external like/repost)
 - `@rmdes/indiekit-syndicator-bluesky` - Bluesky syndication (with external like/repost)
 - `@rmdes/indiekit-syndicator-indienews` - IndieNews submission
-- `@rmdes/indiekit-syndicator-linkedin` - LinkedIn syndication
-- `@rmdes/indiekit-endpoint-linkedin` - LinkedIn OAuth endpoint
+- `@rmdes/indiekit-syndicator-linkedin` - LinkedIn syndication, with a page to connect your account
 
 ### Aggregation & Feeds (optional, enable per-site)
 - `@rmdes/indiekit-endpoint-rss` - RSS feed reader
