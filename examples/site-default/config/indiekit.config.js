@@ -105,14 +105,6 @@ export default {
     checked: !!process.env.LINKEDIN_ACCESS_TOKEN,
   },
 
-  // LinkedIn OAuth endpoint - manages access tokens via OAuth flow
-  // Visit /linkedin to connect your account
-  "@rmdes/indiekit-endpoint-linkedin": {
-    mountPath: "/linkedin",
-    clientId: process.env.LINKEDIN_CLIENT_ID,
-    clientSecret: process.env.LINKEDIN_CLIENT_SECRET,
-  },
-
   // IndieNews syndicator (optional) - submit posts to IndieNews aggregator
   // Configure languages via env var: INDIENEWS_LANGUAGES=en,fr
   "@rmdes/indiekit-syndicator-indienews": {
