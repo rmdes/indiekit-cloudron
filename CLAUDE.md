@@ -456,7 +456,7 @@ The release dir got its timestamp name from a **one-time** migration (start.sh ~
 
 `@rmdes/indiekit-startup-gate` defers a plugin's background work until after Eleventy's first successful build, so it does not compete for the ~2.8 GB the build needs. It is deprecated: do not add it to a plugin. podroll (from 1.1.0), blogroll (from 1.2.0), rss (from 1.3.0), cv (from 1.2.0) and github (from 1.3.0) no longer use it, so their first sync can run during the build: watch memory on the first deploy.
 
-Keep the signal file below while these plugins still use it: activitypub, conversations, donation, lastfm, microsub, site-config, webmention-io.
+Keep the signal file below while these plugins still use it: activitypub, conversations, donation, microsub, site-config, webmention-io.
 
 **Signal file lifecycle in `start.sh`:**
 
