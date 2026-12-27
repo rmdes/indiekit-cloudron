@@ -375,7 +375,7 @@ Per-site plugin selection: `sites/<site>/config/plugins.yaml`
 
 ### Core (always loaded)
 - `@rmdes/indiekit-endpoint-site-config` - Per-site identity, branding, homepage, blog config via MongoDB (replaces deprecated homepage-builder)
-- `@rmdes/indiekit-startup-gate` - Library that defers plugin background tasks until after first Eleventy build (memory contention prevention)
+- `@rmdes/indiekit-startup-gate` - Library that defers plugin background tasks until after first Eleventy build (deprecated, still used by some plugins)
 - `@rmdes/indiekit-preset-eleventy` - Eleventy preset (permalink fix for pages)
 - `@indiekit/store-file-system` - Local file storage
 - `@indiekit/endpoint-json-feed` - JSON feed
@@ -400,7 +400,7 @@ Per-site plugin selection: `sites/<site>/config/plugins.yaml`
 ### Aggregation & Feeds (optional, enable per-site)
 - `@rmdes/indiekit-endpoint-rss` - RSS feed reader
 - `@rmdes/indiekit-endpoint-blogroll` - Blog aggregator (OPML/Microsub)
-- `@rmdes/indiekit-endpoint-podroll` - Podcast aggregator (FreshRSS, OPML)
+- `@rmdes/indiekit-endpoint-podroll` - Podcast aggregator (podcast feeds from an OPML list, or FreshRSS)
 
 ### Identity & Activity (optional, enable per-site)
 - `@rmdes/indiekit-endpoint-github` - GitHub activity (commits, stars, contributions)
