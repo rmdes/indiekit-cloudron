@@ -101,7 +101,7 @@ core:
     package: "@rmdes/indiekit-endpoint-site-config"     # runtime plugin, per-site identity/branding/homepage
     version: "^1.0.0-beta.6"
   - key: startup-gate
-    package: "@rmdes/indiekit-startup-gate"             # library, defers plugin background tasks
+    package: "@rmdes/indiekit-startup-gate"             # library, deprecated: see "Startup Gate"
     library: true
   - key: auth
     package: "@indiekit/endpoint-auth"
@@ -452,9 +452,11 @@ The release dir got its timestamp name from a **one-time** migration (start.sh ~
 
 **Rollback:** deploys reuse one release dir (no per-deploy timestamped releases), so rollback is by **redeploying a previous image** (`make deploy` after checking out the prior code/submodule), NOT by repointing the symlink.
 
-### Startup Gate — Plugin Background Task Deferral
+### Startup Gate — Plugin Background Task Deferral (deprecated)
 
-All `@rmdes/*` plugins with background tasks use `@rmdes/indiekit-startup-gate` to defer heavy work until after Eleventy's first successful build. This prevents plugins from competing for the ~2.8 GB that Eleventy needs during its build.
+`@rmdes/indiekit-startup-gate` defers a plugin's background work until after Eleventy's first successful build, so it does not compete for the ~2.8 GB the build needs. It is deprecated: do not add it to a plugin. podroll (from 1.1.0) and blogroll (from 1.2.0) no longer use it, so their first sync can run during the build: watch memory on the first deploy.
+
+Keep the signal file below while these plugins still use it: activitypub, conversations, cv, donation, funkwhale, github, lastfm, microsub, rss, site-config, webmention-io.
 
 **Signal file lifecycle in `start.sh`:**
 
@@ -472,7 +474,7 @@ Plugins detect signal → start background tasks
 - Because the initial build + swap branch is disabled, `.indiekit-ready` is ALWAYS created by `eleventy.config.js`'s `eleventy.after` hook when build-loop.sh's container-start build completes (NOT by start.sh's `touch` in the disabled swap-success branch)
 - The signal uses `!existsSync()` guard so it's only created once per boot
 
-**When adding a new plugin to the Dockerfile:** If the plugin has background tasks, verify it uses `@rmdes/indiekit-startup-gate`. See workspace CLAUDE.md for the full pattern.
+**When adding a plugin with background tasks:** see "Startup gate" in the workspace CLAUDE.md for the pattern that replaces it.
 
 ## CRITICAL: npm Overrides for Forked Default Plugins
 
