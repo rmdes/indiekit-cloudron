@@ -220,7 +220,7 @@ nginx -c /run/nginx.conf &
 # --heapsnapshot-near-heap-limit=1: auto-snapshot before OOM (writes to --diagnostic-dir)
 # --heapsnapshot-signal=SIGUSR2: manual snapshot via kill -USR2 <pid>
 # --abort-on-uncaught-exception: core dump on unhandled errors
-# Remove readiness signal BEFORE Indiekit starts — plugins check on init
+# Left behind by images that used @rmdes/indiekit-startup-gate; nothing reads it now
 rm -f /app/data/.indiekit-ready
 
 echo "==> Starting Indiekit on port ${PORT} (heap: 1536MB, diagnostic snapshots enabled)"
@@ -510,11 +510,6 @@ if [ "$INITIAL_BUILD_OK" = true ]; then
     # Reload nginx to resolve the new symlink target
     nginx -s reload
     echo "==> nginx reloaded, new release is live"
-
-    # Signal readiness — plugins can now start background tasks
-    touch /app/data/.indiekit-ready
-    chown cloudron:cloudron /app/data/.indiekit-ready
-    echo "==> Readiness signal created, plugins starting deferred tasks"
 
     # Cleanup: keep only 2 most recent releases for rollback capability
     echo "==> Cleaning up old releases (keeping 2)"
