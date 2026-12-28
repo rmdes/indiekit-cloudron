@@ -100,9 +100,6 @@ core:
   - key: site-config
     package: "@rmdes/indiekit-endpoint-site-config"     # runtime plugin, per-site identity/branding/homepage
     version: "^1.0.0-beta.6"
-  - key: startup-gate
-    package: "@rmdes/indiekit-startup-gate"             # library, deprecated: see "Startup Gate"
-    library: true
   - key: auth
     package: "@indiekit/endpoint-auth"
     overridden: true                                     # npm overrides in package.json swaps to @rmdes fork
@@ -337,7 +334,7 @@ curl -sL -o /dev/null -w "%{http_code}\n" https://rmendes.net/
 **Build phases (in order — every build is a full build now):**
 1. OG image generation (~2 min, batch spawning)
 2. Template rendering (3,400+ pages)
-3. Pagefind indexing + `eleventy.after` hooks (orphan prunes, `build-status.json`, `.indiekit-ready` signal)
+3. Pagefind indexing + `eleventy.after` hooks (orphan prunes, `build-status.json`)
 
 **Timing reference:**
 - Warm build (caches populated): ~3-5 min
@@ -420,7 +417,7 @@ nginx starts → /app/data/site → symlink to the SAME (reused) release dir →
 Indiekit starts → ready on :8080
 build-loop.sh starts → ALWAYS builds once: eleventy --output=/app/data/site
   → a FULL build, written IN PLACE into the current release dir (~3-5 min warm)
-  → eleventy.after writes build-status.json + creates /app/data/.indiekit-ready
+  → eleventy.after writes build-status.json
   → then polls every 10s; on a change, debounces 15s and runs ANOTHER full build
     in a FRESH process that exits when done
 (no new release dir per deploy; no `mv -T` swap; `readlink /app/data/site` unchanged)
@@ -452,29 +449,15 @@ The release dir got its timestamp name from a **one-time** migration (start.sh ~
 
 **Rollback:** deploys reuse one release dir (no per-deploy timestamped releases), so rollback is by **redeploying a previous image** (`make deploy` after checking out the prior code/submodule), NOT by repointing the symlink.
 
-### Startup Gate — Plugin Background Task Deferral (deprecated)
+### Startup gate (retired 2026-12-28)
 
-`@rmdes/indiekit-startup-gate` defers a plugin's background work until after Eleventy's first successful build, so it does not compete for the ~2.8 GB the build needs. It is deprecated: do not add it to a plugin. podroll (from 1.1.0), blogroll (from 1.2.0), rss (from 1.3.0), cv (from 1.2.0), github (from 1.3.0) and webmention-io (from 1.4.0) no longer use it, so their first sync can run during the build: watch memory on the first deploy.
+`@rmdes/indiekit-startup-gate` used to hold back plugin background work until Eleventy's first
+build had finished. No plugin uses it any more: it is gone from the registry, the theme no longer
+writes `/app/data/.indiekit-ready`, and `start.sh` only deletes a file left by an older image.
+Plugin syncs now start at boot, alongside the build; on rmendes.net the first gate-less deploy
+(2026-12-28) never reached the 5,120 MB memory limit.
 
-Keep the signal file below while these plugins still use it: activitypub, conversations, donation, microsub, site-config.
-
-**Signal file lifecycle in `start.sh`:**
-
-```
-start.sh removes /app/data/.indiekit-ready    ← BEFORE Indiekit starts (line ~195)
-Indiekit starts → plugins call waitForReady() → file not found → wait
-start.sh's own initial build stays DISABLED (INITIAL_BUILD_OK=false) — build-loop.sh owns the first build
-build-loop.sh starts → runs a full in-place build immediately
-Eleventy's eleventy.after hook creates the signal  ← the live path
-Plugins detect signal → start background tasks
-```
-
-**Key implementation details:**
-- `rm -f /app/data/.indiekit-ready` MUST be before the `node ... indiekit ... serve` line in start.sh
-- Because the initial build + swap branch is disabled, `.indiekit-ready` is ALWAYS created by `eleventy.config.js`'s `eleventy.after` hook when build-loop.sh's container-start build completes (NOT by start.sh's `touch` in the disabled swap-success branch)
-- The signal uses `!existsSync()` guard so it's only created once per boot
-
-**When adding a plugin with background tasks:** see "Startup gate" in the workspace CLAUDE.md for the pattern that replaces it.
+**When adding a plugin with background tasks:** see "Startup gate" in the workspace CLAUDE.md for the pattern that replaced it.
 
 ## CRITICAL: npm Overrides for Forked Default Plugins
 

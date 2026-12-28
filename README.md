@@ -375,7 +375,6 @@ Per-site plugin selection: `sites/<site>/config/plugins.yaml`
 
 ### Core (always loaded)
 - `@rmdes/indiekit-endpoint-site-config` - Per-site identity, branding, homepage, blog config via MongoDB (replaces deprecated homepage-builder)
-- `@rmdes/indiekit-startup-gate` - Library that defers plugin background tasks until after first Eleventy build (deprecated, still used by some plugins)
 - `@rmdes/indiekit-preset-eleventy` - Eleventy preset (permalink fix for pages)
 - `@indiekit/store-file-system` - Local file storage
 - `@indiekit/endpoint-json-feed` - JSON feed
