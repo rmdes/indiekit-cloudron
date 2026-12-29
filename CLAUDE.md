@@ -449,16 +449,6 @@ The release dir got its timestamp name from a **one-time** migration (start.sh ~
 
 **Rollback:** deploys reuse one release dir (no per-deploy timestamped releases), so rollback is by **redeploying a previous image** (`make deploy` after checking out the prior code/submodule), NOT by repointing the symlink.
 
-### Startup gate (retired 2026-12-28)
-
-`@rmdes/indiekit-startup-gate` used to hold back plugin background work until Eleventy's first
-build had finished. No plugin uses it any more: it is gone from the registry, the theme no longer
-writes `/app/data/.indiekit-ready`, and `start.sh` only deletes a file left by an older image.
-Plugin syncs now start at boot, alongside the build; on rmendes.net the first gate-less deploy
-(2026-12-28) never reached the 5,120 MB memory limit.
-
-**When adding a plugin with background tasks:** see "Startup gate" in the workspace CLAUDE.md for the pattern that replaced it.
-
 ## CRITICAL: npm Overrides for Forked Default Plugins
 
 When we fork a default Indiekit plugin (e.g., `@indiekit/endpoint-share` → `@rmdes/indiekit-endpoint-share`), we use **npm overrides** in `package.json`:

@@ -220,8 +220,6 @@ nginx -c /run/nginx.conf &
 # --heapsnapshot-near-heap-limit=1: auto-snapshot before OOM (writes to --diagnostic-dir)
 # --heapsnapshot-signal=SIGUSR2: manual snapshot via kill -USR2 <pid>
 # --abort-on-uncaught-exception: core dump on unhandled errors
-# Left behind by images that used @rmdes/indiekit-startup-gate; nothing reads it now
-rm -f /app/data/.indiekit-ready
 
 echo "==> Starting Indiekit on port ${PORT} (heap: 1536MB, diagnostic snapshots enabled)"
 # CWD must be writable — V8 --heap-snapshot-on-oom writes to CWD.
