@@ -76,7 +76,7 @@ The multi-site architecture (plugin registry, per-site manifests) requires build
    cp indiekit.config.js.template sites/mysite/config/indiekit.config.js
    cp redirects.map.template sites/mysite/config/redirects.map
    cp old-blog-redirects.map.template sites/mysite/config/old-blog-redirects.map
-   touch sites/mysite/config/env.sh  # add your secrets
+   cp env.example sites/mysite/config/env.sh  # every setting; fill in what you use
    make use SITE=mysite
    ```
 
