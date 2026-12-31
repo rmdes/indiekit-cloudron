@@ -389,7 +389,7 @@ Runtime (writable, backed up):
 2. **Build loop (`build-loop.sh`)** - Polls for content changes and runs ONE full `eleventy` build per debounced batch, each in a fresh process that exits
 3. **Indiekit (port 8080)** - Handles Micropub, authentication, admin UI
 4. **Syndication poller** - Background process polling `/syndicate` every 2 minutes
-5. **Webmention sender** - Background process polling `/webmention-sender` every 5 minutes
+5. **Webmention sender** - Timer inside the `webmention-sender` plug-in, every 5 minutes (not in `start.sh`)
 
 ### Build Architecture (one-shot builds + atomic release swap)
 

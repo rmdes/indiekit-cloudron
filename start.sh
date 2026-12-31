@@ -255,53 +255,7 @@ echo "==> Starting syndication background process"
     done
 ) &
 
-# Start webmention sender background process
-# Polls the webmention-sender endpoint every 5 minutes to send pending webmentions
-echo "==> Starting webmention sender background process"
-(
-    echo "[webmention] Starting auto-send polling"
-    # Wait 3 minutes before first run (let Eleventy build complete first)
-    sleep 180
-    while true; do
-        # Safety net: verify the site is serving before attempting to send webmentions.
-        # The real per-post URL check is in the controller, but this avoids unnecessary
-        # JWT generation and HTTP calls when the site is completely down.
-        SITE_STATUS=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${CLOUDRON_APP_ORIGIN}/" 2>/dev/null)
-        if [ "$SITE_STATUS" != "200" ]; then
-            echo "[webmention] $(date '+%Y-%m-%d %H:%M:%S') - Site not ready (HTTP $SITE_STATUS), skipping cycle"
-            sleep 300
-            continue
-        fi
-
-        # Read SECRET from file (env var not available in subshell)
-        WEBMENTION_SECRET=$(cat /app/data/config/.secret 2>/dev/null)
-        WEBMENTION_ORIGIN="${CLOUDRON_APP_ORIGIN}"
-
-        if [ -n "$WEBMENTION_SECRET" ]; then
-            # Generate a short-lived JWT token with update scope
-            # Uses env vars instead of shell interpolation to prevent injection
-            WEBMENTION_TOKEN=$(cd /app/code && JWT_ORIGIN="$WEBMENTION_ORIGIN" JWT_SECRET="$WEBMENTION_SECRET" node -e "
-                const jwt = require('jsonwebtoken');
-                const token = jwt.sign(
-                    { me: process.env.JWT_ORIGIN, scope: 'update' },
-                    process.env.JWT_SECRET,
-                    { expiresIn: '5m' }
-                );
-                console.log(token);
-            " 2>/dev/null)
-
-            if [ -n "$WEBMENTION_TOKEN" ]; then
-                # Call webmention-sender endpoint - this sends webmentions for posts
-                RESULT=$(curl -s -X POST "http://localhost:8080/webmention-sender?token=${WEBMENTION_TOKEN}" \
-                    -H "Content-Type: application/json" 2>&1)
-                echo "[webmention] $(date '+%Y-%m-%d %H:%M:%S') - $RESULT"
-            fi
-        fi
-
-        # Wait 5 minutes before next check
-        sleep 300
-    done
-) &
+# Webmentions need no poller: the webmention-sender plug-in has its own timer
 
 # ─── Zero-downtime Eleventy build with atomic release swap ───
 # Old site continues serving while new build runs. Swap is atomic (single syscall).
