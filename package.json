@@ -6,6 +6,17 @@
     "@indiekit/endpoint-posts": "npm:@rmdes/indiekit-endpoint-posts@1.4.0",
     "@indiekit/endpoint-micropub": "npm:@rmdes/indiekit-endpoint-micropub@1.0.0-beta.40",
     "@indiekit/endpoint-syndicate": "npm:@rmdes/indiekit-endpoint-syndicate@1.0.0-beta.50",
-    "@indiekit/frontend": "npm:@rmdes/indiekit-frontend@1.0.0-beta.61"
+    "@indiekit/frontend": "npm:@rmdes/indiekit-frontend@1.0.0-beta.61",
+    "@indiekit/endpoint-auth": "1.0.0-beta.32",
+    "@indiekit/error": "1.0.0-beta.32",
+    "@indiekit/endpoint-files": "1.0.0-beta.32",
+    "@indiekit/endpoint-image": "1.0.0-beta.32",
+    "@indiekit/endpoint-media": "1.0.0-beta.32",
+    "@indiekit/endpoint-share": "1.0.0-beta.32",
+    "@indiekit/preset-jekyll": "1.0.0-beta.32",
+    "@indiekit/util": "1.0.0-beta.32"
+  },
+  "dependencies": {
+    "@indiekit/indiekit": "1.0.0-beta.32"
   }
 }
